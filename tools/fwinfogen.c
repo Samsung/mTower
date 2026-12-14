@@ -213,13 +213,13 @@ static int sign_pFwInfo(FW_INFO_T *pFwInfo, ECC_KEY_T *ecdsa_key)
         eckey) != 1) {
       printf("Failed to verify EC Signature\n");
     } else {
-      BIGNUM *r = NULL;
-      BIGNUM *s = NULL;
+      const BIGNUM *r = NULL;
+      const BIGNUM *s = NULL;
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
-        ECDSA_SIG_get0(signature, &r, &s);
+      ECDSA_SIG_get0(signature, &r, &s);
 #else
-        r = signature->r;
-        s = signature->s;
+      r = signature->r;
+      s = signature->s;
 #endif
 
 //      printf("d: %s\n", BN_bn2hex(d));
@@ -233,8 +233,8 @@ static int sign_pFwInfo(FW_INFO_T *pFwInfo, ECC_KEY_T *ecdsa_key)
       BN_free(x);
       BN_free(y);
       BN_free(d);
-      BN_free(r);
-      BN_free(s);
+      /* r and s are owned by signature; free the signature itself */
+      ECDSA_SIG_free(signature);
     }
   }
   ret = 0;
